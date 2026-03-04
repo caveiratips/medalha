@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMPE - Sistema de Medalhas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b4ca3;
+            /* Azul da Logo */
+            --accent: #ed3237;
+            /* Vermelho da Logo */
+            --gold: #fdb927;
+            /* Dourado/Amarelo da Logo */
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .results {
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .result-item {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .result-item:hover {
+            background: #f8fafc;
+        }
+
+        .question {
+            margin-top: 25px;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 20px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            font-size: 14px;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+
+        .option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(59, 76, 163, 0.2);
+            font-weight: 600;
+        }
+
+        .option .check-mark {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--primary);
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .option.selected .check-mark {
+            display: flex;
+        }
+
+        .options-sub {
+            margin-top: 15px;
+            padding-left: 15px;
+            border-left: 2px solid #e2e8f0;
+        }
+
+        button.sbmt {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #success {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        #already-filled-notice {
+            background: #f0f7ff;
+            color: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #3b4ca3;
+            text-align: center;
+            display: none;
+        }
+
+        .btn-edit {
+            background: var(--gold);
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="main-card">
+        <div id="form-view">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img src="/logo.png" alt="Logo PMPE" style="max-width: 120px; height: auto;">
+            </div>
+            <h1>PMPE</h1>
+            <p class="subtitle">Questionário de Medalhas</p>
+
+            <div class="form-group">
+                <label>Matrícula</label>
+                <input type="text" id="matricula" placeholder="Digite sua matrícula..." autocomplete="off">
+                <div id="search-results" class="results"></div>
+            </div>
+
+            <div id="officer-info" class="hidden"
+                style="background: #f0f7ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <strong id="display-name"></strong><br>
+                <small id="display-details" style="color: #64748b;"></small>
+            </div>
+
+            <div id="already-filled-notice">
+                <p><strong>Identificamos que você já preencheu este formulário.</strong></p>
+                <p style="font-size: 14px; color: #64748b; margin-top: 5px;">Seus dados estão salvos em nosso sistema.
+                </p>
+                <button class="btn-edit" onclick="habilitarEdicao()">Clique aqui para EDITAR sua resposta</button>
+            </div>
+
+            <div id="questions" class="hidden">
+                <div class="question">
+                    <label>Tempo de efetivo serviço (exclusivo PMPE)?</label>
+                    <div class="options" data-field="tempo_servico">
+                        <div class="option" data-val="menos de 10 anos">menos de 10 anos <span
+                                class="check-mark">✓</span></div>
+                        <div class="option" data-val="mais de 10 anos e menos de 20 anos">mais de 10 anos e menos de 20
+                            anos <span class="check-mark">✓</span></div>
+                        <div class="option" data-val="mais de 20 anos e menos de 30 anos">mais de 20 anos e menos de 30
+                            anos <span class="check-mark">✓</span></div>
+                        <div class="option" data-val="mais de 30 anos">mais de 30 anos <span class="check-mark">✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="medal-questions" class="hidden">
+                    <!-- Pergunta 1 -->
+                    <div class="question">
+                        <label>Você já recebeu alguma medalha de tempo de serviço?</label>
+                        <div class="options triage" data-target="medal-received-options">
+                            <div class="option" data-val="Sim">Sim <span class="check-mark">✓</span></div>
+                            <div class="option" data-val="Não">Não <span class="check-mark">✓</span></div>
+                        </div>
+                        <div id="medal-received-options" class="hidden options-sub">
+                            <label style="font-size: 13px; color: #64748b; margin-top: 10px;">Qual medalha?</label>
+                            <div class="options" data-field="medalhas_recebidas"
+                                style="grid-template-columns: repeat(3, 1fr);">
+                                <div class="option" data-val="10 anos">10 anos <span class="check-mark">✓</span></div>
+                                <div class="option" data-val="20 anos">20 anos <span class="check-mark">✓</span></div>
+                                <div class="option" data-val="30 anos">30 anos <span class="check-mark">✓</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pergunta 2 -->
+                    <div class="question">
+                        <label>Falta receber a medalha, mas já foi publicada a conceção?</label>
+                        <div class="options triage" data-target="medal-conceded-options">
+                            <div class="option" data-val="Sim">Sim <span class="check-mark">✓</span></div>
+                            <div class="option" data-val="Não">Não <span class="check-mark">✓</span></div>
+                        </div>
+                        <div id="medal-conceded-options" class="hidden options-sub">
+                            <label style="font-size: 13px; color: #64748b; margin-top: 10px;">De qual tempo?</label>
+                            <div class="options" data-field="medalhas_concedidas"
+                                style="grid-template-columns: repeat(3, 1fr);">
+                                <div class="option" data-val="10 anos">10 anos <span class="check-mark">✓</span></div>
+                                <div class="option" data-val="20 anos">20 anos <span class="check-mark">✓</span></div>
+                                <div class="option" data-val="30 anos">30 anos <span class="check-mark">✓</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pergunta 3 -->
+                    <div class="question">
+                        <label>Falta receber a medalha e não foi publicada a conceção?</label>
+                        <div class="options triage" data-target="medal-missing-options">
+                            <div class="option" data-val="Sim">Sim <span class="check-mark">✓</span></div>
+                            <div class="option" data-val="Não">Não <span class="check-mark">✓</span></div>
+                        </div>
+                        <div id="medal-missing-options" class="hidden options-sub">
+                            <label style="font-size: 13px; color: #64748b; margin-top: 10px;">De qual tempo?</label>
+                            <div class="options" data-field="medalhas_faltando"
+                                style="grid-template-columns: repeat(3, 1fr);">
+                                <div class="option" data-val="10 anos">10 anos <span class="check-mark">✓</span></div>
+                                <div class="option" data-val="20 anos">20 anos <span class="check-mark">✓</span></div>
+                                <div class="option" data-val="30 anos">30 anos <span class="check-mark">✓</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="sbmt" onclick="enviar()">Enviar Respostas</button>
+            </div>
+        </div>
+
+        <div id="success" class="hidden">
+            <h2 style="color: #10b981;">✓ Enviado!</h2>
+            <p>Suas respostas foram gravadas com sucesso.</p>
+            <button class="sbmt" onclick="location.reload()">Novo Preenchimento</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedId = null;
+        const form = { tempo_servico: '', medalhas_recebidas: '', medalhas_concedidas: '', medalhas_faltando: '' };
+
+        document.getElementById('matricula').addEventListener('input', async (e) => {
+            const val = e.target.value;
+            if (val.length < 3) {
+                document.getElementById('search-results').style.display = 'none';
+                return;
+            }
+            const res = await fetch(`/api/busca?matricula=${val}`);
+            const data = await res.json();
+            const box = document.getElementById('search-results');
+            box.innerHTML = '';
+            data.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                const statusHtml = p.resposta_id ? '<span style="float:right; font-size:10px; background: #3b4ca3; color:white; padding:2px 6px; border-radius:4px;">JÁ PREENCHIDO</span>' : '';
+                div.innerHTML = `<strong>${p.nome}</strong> ${statusHtml}<br><small>${p.matricula}</small>`;
+                div.onclick = () => {
+                    selectedId = p.id;
+                    document.getElementById('display-name').innerText = p.nome;
+                    document.getElementById('display-details').innerText = `${p.posto_grad} - ${p.matricula}`;
+                    document.getElementById('officer-info').classList.remove('hidden');
+                    box.style.display = 'none';
+                    document.getElementById('matricula').value = p.matricula;
+
+                    // Lógica de Edição: Carrega dados existentes se houver
+                    const notice = document.getElementById('already-filled-notice');
+                    const questions = document.getElementById('questions');
+
+                    if (p.resposta_id) {
+                        notice.style.display = 'block';
+                        questions.classList.add('hidden'); // Garante que começa escondido
+
+                        // Preenche o formulário JS (mas ainda não mostra)
+                        form.tempo_servico = p.tempo_servico;
+                        form.medalhas_recebidas = p.medalhas_recebidas;
+                        form.medalhas_concedidas = p.medalhas_concedidas;
+                        form.medalhas_faltando = p.medalhas_faltando;
+                    } else {
+                        notice.style.display = 'none';
+                        questions.classList.remove('hidden'); // Novo usuário vê direto
+
+                        // Reseta formulário visual se trocar de matrícula
+                        document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                        document.querySelectorAll('.options-sub').forEach(el => el.classList.add('hidden'));
+                        Object.keys(form).forEach(k => form[k] = '');
+                    }
+                };
+                box.appendChild(div);
+            });
+            box.style.display = 'block';
+        });
+
+        function habilitarEdicao() {
+            const notice = document.getElementById('already-filled-notice');
+            const questions = document.getElementById('questions');
+
+            notice.style.display = 'none';
+            questions.classList.remove('hidden');
+
+            // Atualiza Visualmente as Opções com os dados carregados
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.options-sub').forEach(el => el.classList.add('hidden'));
+
+            // Simula os cliques para ativar a lógica dinâmica
+            if (form.tempo_servico) {
+                const timeOpt = document.querySelector(`.options[data-field="tempo_servico"] .option[data-val="${form.tempo_servico}"]`);
+                if (timeOpt) timeOpt.click();
+
+                if (form.medalhas_recebidas) {
+                    const triage = document.querySelector('.triage[data-target="medal-received-options"] .option[data-val="Sim"]');
+                    if (triage) triage.click();
+                    const sub = document.querySelector(`.options[data-field="medalhas_recebidas"] .option[data-val="${form.medalhas_recebidas}"]`);
+                    if (sub) sub.click();
+                } else if (form.tempo_servico !== 'menos de 10 anos') {
+                    const triage = document.querySelector('.triage[data-target="medal-received-options"] .option[data-val="Não"]');
+                    if (triage) triage.click();
+                }
+
+                if (form.medalhas_concedidas) {
+                    const triage = document.querySelector('.triage[data-target="medal-conceded-options"] .option[data-val="Sim"]');
+                    if (triage) triage.click();
+                    const sub = document.querySelector(`.options[data-field="medalhas_concedidas"] .option[data-val="${form.medalhas_concedidas}"]`);
+                    if (sub) sub.click();
+                } else if (form.tempo_servico !== 'menos de 10 anos') {
+                    const triage = document.querySelector('.triage[data-target="medal-conceded-options"] .option[data-val="Não"]');
+                    if (triage) triage.click();
+                }
+
+                if (form.medalhas_faltando) {
+                    const triage = document.querySelector('.triage[data-target="medal-missing-options"] .option[data-val="Sim"]');
+                    if (triage) triage.click();
+                    const sub = document.querySelector(`.options[data-field="medalhas_faltando"] .option[data-val="${form.medalhas_faltando}"]`);
+                    if (sub) sub.click();
+                } else if (form.tempo_servico !== 'menos de 10 anos') {
+                    const triage = document.querySelector('.triage[data-target="medal-missing-options"] .option[data-val="Não"]');
+                    if (triage) triage.click();
+                }
+            }
+        }
+
+        document.querySelectorAll('.options .option').forEach(opt => {
+            opt.onclick = function () {
+                const parent = this.parentElement;
+                const field = parent.dataset.field;
+                const value = this.dataset.val;
+
+                parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Lógica Dinâmica Principal (Tempo de Serviço)
+                if (field === 'tempo_servico') {
+                    const medalBlock = document.getElementById('medal-questions');
+                    if (value === 'menos de 10 anos') {
+                        medalBlock.classList.add('hidden');
+                        form.medalhas_recebidas = '';
+                        form.medalhas_concedidas = '';
+                        form.medalhas_faltando = '';
+                        medalBlock.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        medalBlock.querySelectorAll('.options-sub').forEach(el => el.classList.add('hidden'));
+                    } else {
+                        medalBlock.classList.remove('hidden');
+                    }
+                }
+
+                // Lógica de Triagem (Sim/Não)
+                if (parent.classList.contains('triage')) {
+                    const targetId = parent.dataset.target;
+                    const targetEl = document.getElementById(targetId);
+                    if (value === 'Sim') {
+                        targetEl.classList.remove('hidden');
+                    } else {
+                        targetEl.classList.add('hidden');
+                        // Se "Não", limpa os dados salvos
+                        const subOptions = targetEl.querySelector('.options');
+                        if (subOptions) {
+                            const subField = subOptions.dataset.field;
+                            form[subField] = '';
+                            subOptions.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        }
+                    }
+                } else if (field) {
+                    form[field] = value;
+                }
+            };
+        });
+
+        async function enviar() {
+            if (!selectedId || !form.tempo_servico) return alert('Por favor, identifique-se e informe o tempo de serviço.');
+
+            // Se tiver mais de 10 anos, deve responder pelo menos uma das outras perguntas
+            if (form.tempo_servico !== 'menos de 10 anos') {
+                if (!form.medalhas_recebidas && !form.medalhas_concedidas && !form.medalhas_faltando) {
+                    // Se preferir deixar opcional, remova este alerta. Aqui forcei a atenção.
+                    // return alert('Por favor, informe a situação das suas medalhas.');
+                }
+            }
+
+            const res = await fetch('/api/responder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ policial_id: selectedId, ...form })
+            });
+            if (res.ok) {
+                document.getElementById('form-view').classList.add('hidden');
+                document.getElementById('success').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+
+</html>
